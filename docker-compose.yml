@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: zupply_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: zupply_db
+      MYSQL_USER: zupply_user
+      MYSQL_PASSWORD: zupply_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/zupply_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+    networks:
+      - zupply_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: zupply_app
+    restart: always
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: zupply_user
+      DB_PASSWORD: zupply_password
+      DB_NAME: zupply_db
+      JWT_SECRET: zupply_super_secure_jwt_secret_token_2026_bga
+    ports:
+      - "3000:3000"
+    networks:
+      - zupply_network
+
+volumes:
+  mysql_data:
+
+networks:
+  zupply_network:
+    driver: bridge

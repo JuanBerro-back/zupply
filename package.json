@@ -1,0 +1,22 @@
+{
+  "name": "zupply-ia",
+  "version": "2.0.0",
+  "description": "Plataforma B2B ERP & Logística con IA para restaurantes y proveedores en Colombia",
+  "private": true,
+  "scripts": {
+    "dev": "node ./node_modules/concurrently/dist/bin/concurrently.js \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server": "npm.cmd --prefix server run dev",
+    "dev:client": "npm.cmd --prefix client run dev",
+    "build": "npm.cmd --prefix server run build && npm.cmd --prefix client run build",
+    "build:server": "npm.cmd --prefix server run build",
+    "build:client": "npm.cmd --prefix client run build",
+    "start": "npm.cmd --prefix server run start",
+    "seed": "npm.cmd --prefix server run seed",
+    "install:all": "npm.cmd install && npm.cmd --prefix server install && npm.cmd --prefix client install"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "author": "Surtesoft / Zupply IA",
+  "license": "MIT"
+}

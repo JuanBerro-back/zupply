@@ -1,0 +1,41 @@
+name: Deploy to GitHub Pages / CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Root & Server Dependencies
+        run: |
+          npm install
+          cd server && npm install && npm run build
+          cd ..
+
+      - name: Install Client Dependencies & Build
+        run: |
+          cd client && npm install && npm run build
+          cd ..
+
+      - name: Deploy to GitHub Pages (Static Preview)
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./client/dist
